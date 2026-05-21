@@ -1,2 +1,7 @@
 The reply time is variable but at minimum is about 10 ms.
-the Server can only handle one request at a time.
+
+The Server can only handle one request at a time. (Sync)
+
+Append string methods already append the string length
+
+

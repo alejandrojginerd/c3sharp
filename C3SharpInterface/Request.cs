@@ -57,6 +57,7 @@ namespace C3SharpInterface
             _valid = true;
         }
 
+        #region Append overloads for various data types
         public void Append(bool value)
         {
             Append((byte) (value ? 1 : 0));
@@ -201,7 +202,7 @@ namespace C3SharpInterface
             Append((ushort) data.Length);
             Append(array);
         }
-
+        #endregion
         public void Set(int offset, uint value)
         {
             if (!_valid || offset < 0 || offset + sizeof(uint) > Payload.Length)
