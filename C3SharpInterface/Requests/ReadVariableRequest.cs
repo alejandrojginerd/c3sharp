@@ -64,6 +64,9 @@ namespace C3SharpInterface.Requests
             }
         }
 
+        public ReadVariableRequest(): base()
+        {
+        }
         public ReadVariableRequest(string variable, bool ascii = false, ushort tag = 0)
         {
             Tag = tag;
@@ -71,6 +74,15 @@ namespace C3SharpInterface.Requests
 
             _variable = variable;
             Build();
+        }
+
+        protected override void ParseInternal()
+        {
+            BeginParse();
+            if(IsAscii)
+                ExtractAscii(out _variable);
+            else
+                ExtractWide(out _variable);
         }
 
         private void Build()

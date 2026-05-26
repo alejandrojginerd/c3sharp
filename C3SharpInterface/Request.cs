@@ -28,7 +28,8 @@
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
-﻿using System;
+using C3SharpInterface.Requests;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -36,6 +37,13 @@ namespace C3SharpInterface
 {
     public class Request
     {
+        protected int _readOffset = 0;
+
+        protected void BeginParse()
+        {
+            _readOffset = 0;
+        }
+
         protected int _offset = 0;
         protected bool _valid = true;
 
@@ -49,6 +57,15 @@ namespace C3SharpInterface
         public int Size
         {
             get { return (_valid && _offset >= 0 && _offset <= Payload.Length) ? _offset : 0; }
+            set
+            {
+                if (value < 0 || value > Payload.Length)
+                {
+                    _valid = false;
+                    return;
+                }
+                _offset = value;
+            }
         }
     
         public void Reset()
@@ -56,6 +73,227 @@ namespace C3SharpInterface
             _offset = 0;
             _valid = true;
         }
+
+        protected virtual void ParseInternal()
+        {
+        }
+
+        public T As<T>() where T : Request, new()
+        {
+            if (!Valid)
+                return null;
+
+            T child = new T();
+
+            // Copy the base state into the new instance
+            child.Tag = Tag;
+            child.Type = Type;
+            child._valid = _valid;
+            child.Size = Size;
+            Array.Copy(Payload, child.Payload, _offset);
+
+            child.ParseInternal();
+
+            return child._valid ? child : null;
+        }
+        #region Read overloads for various data types
+        public void Extract(out byte data)
+        {
+            data = 0;
+
+            if (!_valid || _readOffset + sizeof(byte) > _offset)
+            {
+                _valid = false;
+                return;
+            }
+
+            data = Payload[_readOffset++];
+        }
+
+        public void Extract(byte[] data)
+        {
+            if (!_valid || _readOffset + data.Length > _offset)
+            {
+                _valid = false;
+                return;
+            }
+
+            Array.Copy(Payload, _readOffset, data, 0, data.Length);
+            _readOffset += data.Length;
+        }
+
+        public void Extract(out sbyte data)
+        {
+            data = 0;
+
+            if (!_valid || _readOffset + sizeof(sbyte) > _offset)
+            {
+                _valid = false;
+                return;
+            }
+
+            data = (sbyte)Payload[_readOffset++];
+        }
+
+        public void Extract(out short data)
+        {
+            data = 0;
+
+            if (!_valid || _readOffset + sizeof(short) > _offset)
+            {
+                _valid = false;
+                return;
+            }
+
+            data = (short)Payload[_readOffset++];
+            data <<= 8;
+            data |= (short)Payload[_readOffset++];
+        }
+
+        public void Extract(out ushort data)
+        {
+            data = 0;
+
+            if (!_valid || _readOffset + sizeof(ushort) > _offset)
+            {
+                _valid = false;
+                return;
+            }
+
+            data = (ushort)Payload[_readOffset++];
+            data <<= 8;
+            data |= (ushort)Payload[_readOffset++];
+        }
+
+        public void Extract(out int data)
+        {
+            data = 0;
+
+            if (!_valid || _readOffset + sizeof(int) > _offset)
+            {
+                _valid = false;
+                return;
+            }
+
+            data = (int)Payload[_readOffset++];
+            data <<= 8;
+            data |= (int)Payload[_readOffset++];
+            data <<= 8;
+            data |= (int)Payload[_readOffset++];
+            data <<= 8;
+            data |= (int)Payload[_readOffset++];
+        }
+
+        public void Extract(out uint data)
+        {
+            data = 0;
+
+            if (!_valid || _readOffset + sizeof(uint) > _offset)
+            {
+                _valid = false;
+                return;
+            }
+
+            data = (uint)Payload[_readOffset++];
+            data <<= 8;
+            data |= (uint)Payload[_readOffset++];
+            data <<= 8;
+            data |= (uint)Payload[_readOffset++];
+            data <<= 8;
+            data |= (uint)Payload[_readOffset++];
+        }
+
+        public void Extract(out long data)
+        {
+            data = 0;
+
+            if (!_valid || _readOffset + sizeof(long) > _offset)
+            {
+                _valid = false;
+                return;
+            }
+
+            data = (long)Payload[_readOffset++];
+            data <<= 8;
+            data |= (long)Payload[_readOffset++];
+            data <<= 8;
+            data |= (long)Payload[_readOffset++];
+            data <<= 8;
+            data |= (long)Payload[_readOffset++];
+            data <<= 8;
+            data |= (long)Payload[_readOffset++];
+            data <<= 8;
+            data |= (long)Payload[_readOffset++];
+            data <<= 8;
+            data |= (long)Payload[_readOffset++];
+            data <<= 8;
+            data |= (long)Payload[_readOffset++];
+        }
+
+        public void Extract(out ulong data)
+        {
+            data = 0;
+
+            if (!_valid || _readOffset + sizeof(ulong) > _offset)
+            {
+                _valid = false;
+                return;
+            }
+
+            data = (ulong)Payload[_readOffset++];
+            data <<= 8;
+            data |= (ulong)Payload[_readOffset++];
+            data <<= 8;
+            data |= (ulong)Payload[_readOffset++];
+            data <<= 8;
+            data |= (ulong)Payload[_readOffset++];
+            data <<= 8;
+            data |= (ulong)Payload[_readOffset++];
+            data <<= 8;
+            data |= (ulong)Payload[_readOffset++];
+            data <<= 8;
+            data |= (ulong)Payload[_readOffset++];
+            data <<= 8;
+            data |= (ulong)Payload[_readOffset++];
+        }
+
+        public void ExtractAscii(out string data)
+        {
+            data = "";
+            ushort length;
+
+            Extract(out length);
+
+            if (!_valid || _readOffset + length > _offset)
+            {
+                _valid = false;
+                return;
+            }
+
+            data = Encoding.ASCII.GetString(Payload, _readOffset, (int)length);
+            _readOffset += (int)length;
+        }
+
+        public void ExtractWide(out string data)
+        {
+            data = "";
+            ushort length;
+
+            Extract(out length);
+
+            length *= 2;
+
+            if (!_valid || _readOffset + length > _offset)
+            {
+                _valid = false;
+                return;
+            }
+
+            data = Encoding.Unicode.GetString(Payload, _readOffset, (int)length);
+            _readOffset += (int)length;
+        }
+        #endregion
+
 
         #region Append overloads for various data types
         public void Append(bool value)

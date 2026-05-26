@@ -88,6 +88,10 @@ namespace C3SharpInterface.Requests
             Build();
         }
 
+        public WriteVariableRequest()
+        {
+        }
+
         private void Build()
         {
             Reset();

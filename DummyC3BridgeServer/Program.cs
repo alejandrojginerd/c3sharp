@@ -52,14 +52,15 @@ namespace DummyC3BridgeServer
             ushort Length = (ushort)BinaryPrimitives.ReadInt16BigEndian(e.Data.AsSpan(2));
             Command msgType = (Command)e.Data[4];
 
-            //Request request = new Request();
-            //request.Tag = Tag;
-            //request.Type = msgType;
-            //request.Payload = e.Data.Skip(5).ToArray();
+            Request request = new Request();
+            request.Tag = Tag;
+            request.Type = msgType;
+            Array.Copy(e.Data, 5, request.Payload, 0, Length -1);
+
+            request.Size = Length - 1; // excluding the command byte
 
             Console.WriteLine($"Received message of type {msgType} with tag {Tag} and payload length {Length}");
 
-            Byte[] answerBytes;
 
             Response response = Response.CreateByType((byte)msgType);
             response.Tag = Tag;
@@ -67,11 +68,8 @@ namespace DummyC3BridgeServer
             switch (msgType)
             {
                 case Command.ReadVariableAscii:
-                
-                    // Answer with a dummy value
-                    answerBytes = new byte[]{ 0x01, 0x00, 0x00, 0x10, 0x00, 0x00, 0x0A, 0x23, 0x43, 0x48, 0x41, 0x52, 0x47, 0x45, 0x5F, 0x4F, 0x4b, 0x00, 0x01, 0x01 };
 
-                    //response.Append((UInt16)10); // length of the string
+                    //ReadVariableRequest readVariableRequest = request.As<ReadVariableRequest>();
                     response.AppendAscii("#CHARGE_OK"); // the string itself
 
                     response.Success = true;
@@ -80,9 +78,8 @@ namespace DummyC3BridgeServer
                 
                     
                 case Command.ReadVariable:
-                
-                    // Answer with a dummy value
-                     answerBytes = new byte[]{ 0x02, 0x00, 0x00, 0x08, 0x04, 0x00, 0x01, 0x31, 0x00, 0x00, 0x01, 0x01 };
+                    //ReadVariableRequest readVariableRequest = request.As<ReadVariableRequest>();
+
                     response.AppendWide("1");
 
                     response.Success = true;
@@ -91,9 +88,27 @@ namespace DummyC3BridgeServer
                 
 
                 case Command.ReadMultiple:
-                
-                    answerBytes = new byte[]{   0x04, 0x00, 0x00, 0x1B, 0x06, 0x02, 0x01, 0x00, 0x04, 0x50, 0x00, 0x4F, 0x00, 0x4E, 0x00, 0x47,
-                                                0x00, 0x01, 0x00, 0x04, 0x37, 0x00, 0x30, 0x00, 0x30, 0x00, 0x30, 0x00, 0x00, 0x01, 0x01};
+
+                    ReadMultipleRequest readVariableRequest = request.As<ReadMultipleRequest>();
+                    if (
+                            readVariableRequest.Count == 3 &&
+                            readVariableRequest[0] == "Apprequest" && 
+                            readVariableRequest[1] == "LogPt" && 
+                            readVariableRequest[2] == "LaserTCP"
+                        )
+                    {
+                        response.Append((byte)3);// number of variables
+
+
+                        response.Append((byte)Error.Success); // Error code per variable
+                        response.AppendWide("{X 1000, Y 2000, Z 3000, A 0, B 45, C 0, E1 0, E2 0, E3 0, E4 0, E5 0, E6 0, S 0, T 0}"); // $ACT_POS_MES -> E6POS
+
+                        response.Append((byte)Error.Success); // Error code per variable
+                        response.AppendWide("450"); // type of the second variable
+
+                        response.Append((byte)Error.Success); // Error code per variable
+                        response.AppendWide("TRUE"); // type of the third variable
+                    }
 
                     response.Append((byte)2);// number of variables
                     response.Append((byte)Error.Success); // Error code per variable
@@ -106,7 +121,7 @@ namespace DummyC3BridgeServer
                     break;
                 
                 default:
-                    answerBytes = new byte[]{ 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00};
+
                 break;
             }
             server.SendBytes(e.ConnectionId, response.InBytes);
