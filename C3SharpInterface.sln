@@ -7,16 +7,14 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "C3SharpInterface", "C3Sharp
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "C3Console", "C3Console\C3Console.csproj", "{341F555E-C832-427B-8701-D54A07BF7975}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DummyC3BridgeServer", "DummyC3BridgeServer\DummyC3BridgeServer.csproj", "{05DAB302-7901-4B4B-A8C9-0EE13A6A8336}"
-EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution extras", "Solution extras", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
 	ProjectSection(SolutionItems) = preProject
 		Oservations.txt = Oservations.txt
 	EndProjectSection
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProducerConsumerExample", "ProducerConsumerExample\ProducerConsumerExample.csproj", "{D76786A6-F8AA-484A-93AC-CFE80A8971ED}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "C3Bridge_Logger", "C3Bridge_Logger\C3Bridge_Logger.csproj", "{26B25405-C8C2-4C4D-8511-EFD8E9D8F176}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EmulatedC3BrdigeServer", "EmulatedC3BrdigeServer\EmulatedC3BrdigeServer.csproj", "{C51BD271-9C99-4597-8A69-969FD271DE9A}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -32,18 +30,14 @@ Global
 		{341F555E-C832-427B-8701-D54A07BF7975}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{341F555E-C832-427B-8701-D54A07BF7975}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{341F555E-C832-427B-8701-D54A07BF7975}.Release|Any CPU.Build.0 = Release|Any CPU
-		{05DAB302-7901-4B4B-A8C9-0EE13A6A8336}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{05DAB302-7901-4B4B-A8C9-0EE13A6A8336}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{05DAB302-7901-4B4B-A8C9-0EE13A6A8336}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{05DAB302-7901-4B4B-A8C9-0EE13A6A8336}.Release|Any CPU.Build.0 = Release|Any CPU
-		{D76786A6-F8AA-484A-93AC-CFE80A8971ED}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{D76786A6-F8AA-484A-93AC-CFE80A8971ED}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{D76786A6-F8AA-484A-93AC-CFE80A8971ED}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{D76786A6-F8AA-484A-93AC-CFE80A8971ED}.Release|Any CPU.Build.0 = Release|Any CPU
 		{26B25405-C8C2-4C4D-8511-EFD8E9D8F176}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{26B25405-C8C2-4C4D-8511-EFD8E9D8F176}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{26B25405-C8C2-4C4D-8511-EFD8E9D8F176}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{26B25405-C8C2-4C4D-8511-EFD8E9D8F176}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C51BD271-9C99-4597-8A69-969FD271DE9A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C51BD271-9C99-4597-8A69-969FD271DE9A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C51BD271-9C99-4597-8A69-969FD271DE9A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C51BD271-9C99-4597-8A69-969FD271DE9A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

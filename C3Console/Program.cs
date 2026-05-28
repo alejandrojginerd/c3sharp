@@ -58,22 +58,22 @@ namespace C3Console
             syncClient.ConnectToHost(IPAddress.Parse(args.Length > 0 ? args[0] : "127.0.0.1"), 7002);
 
             // MESSAGE #0. READ VARIABLE (ASCII)
-            stopwatch.Start();
-            VariableValueResponse valueResponse = (VariableValueResponse) syncClient.SendRequest(new ReadVariableRequest("$ACCU_STATE", true));
-            stopwatch.Stop();
-            elapsed = stopwatch.ElapsedMilliseconds;
-            Console.WriteLine("Command: {0}, Value: {1}, Elapsed: {2}", valueResponse.Type, valueResponse.Value, elapsed);
+            //stopwatch.Start();
+            //VariableValueResponse valueResponse = (VariableValueResponse) syncClient.SendRequest(new ReadVariableRequest("$ACCU_STATE", true));
+            //stopwatch.Stop();
+            //elapsed = stopwatch.ElapsedMilliseconds;
+            //Console.WriteLine("Command: {0}, Value: {1}, Elapsed: {2}", valueResponse.Type, valueResponse.Value, elapsed);
 
-            //// MESSAGE #1. WRITE VARIABLE (ASCII)
-            //valueResponse = (VariableValueResponse) syncClient.SendRequest(new WriteVariableRequest("$OV_PRO", "35", true));
-            //Console.WriteLine("Command: {0}, Value: {1}", valueResponse.Type, valueResponse.Value);
+            ////// MESSAGE #1. WRITE VARIABLE (ASCII)
+            ////valueResponse = (VariableValueResponse) syncClient.SendRequest(new WriteVariableRequest("$OV_PRO", "35", true));
+            ////Console.WriteLine("Command: {0}, Value: {1}", valueResponse.Type, valueResponse.Value);
 
-            // MESSAGE #4. READ VARIABLE
-            stopwatch.Start();  
-            valueResponse = (VariableValueResponse) syncClient.SendRequest(new ReadVariableRequest("@PROXY_VERSION"));
-            stopwatch.Stop();
-            elapsed = stopwatch.ElapsedMilliseconds;
-            Console.WriteLine("Command: {0}, Value: {1}, Elapsed: {2}", valueResponse.Type, valueResponse.Value, elapsed);
+            //// MESSAGE #4. READ VARIABLE
+            //stopwatch.Start();  
+            //valueResponse = (VariableValueResponse) syncClient.SendRequest(new ReadVariableRequest("@PROXY_VERSION"));
+            //stopwatch.Stop();
+            //elapsed = stopwatch.ElapsedMilliseconds;
+            //Console.WriteLine("Command: {0}, Value: {1}, Elapsed: {2}", valueResponse.Type, valueResponse.Value, elapsed);
 
             //// MESSAGE #5. WRITE VARIABLE
             //valueResponse = (VariableValueResponse) syncClient.SendRequest(new WriteVariableRequest("$OV_PRO", "10"));
@@ -81,8 +81,11 @@ namespace C3Console
 
             // MESSAGE #6. READ MULTIPLE VARIABLES
             ReadMultipleRequest request6 = new ReadMultipleRequest();
-            request6.Add("PING");
-            request6.Add("@PROXY_PORT");
+            //request6.Add("PING");
+            //request6.Add("@PROXY_PORT");
+            request6.Add("Apprequest");
+            request6.Add("LogPt");
+            request6.Add("LaserTCP");
             stopwatch.Start();
             VariableMultipleResponse multipleResponse = (VariableMultipleResponse) syncClient.SendRequest(request6);
             stopwatch.Stop();

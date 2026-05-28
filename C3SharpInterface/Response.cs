@@ -31,6 +31,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using C3SharpInterface.Responses;
 
 namespace C3SharpInterface
 {
@@ -157,6 +158,24 @@ namespace C3SharpInterface
             }
             result.Type = (Command) type;
             return result;
+        }
+
+        public T As<T>() where T : Response, new()
+        {
+            if (!Valid)
+                return null;
+
+            T child = new T();
+
+            // Copy the base state into the new instance
+            child.Tag = Tag;
+            child.Type = Type;
+            child._size = Size;
+            Array.Copy(Payload, child.Payload, _offset);
+
+            child.ParseInternal();
+
+            return child._valid ? child : null;
         }
 
         public void Reset()
@@ -555,7 +574,5 @@ namespace C3SharpInterface
             Array.Copy(Payload, offset, data, dataOffset, dataSize);
             _offset += dataSize;
         }
-
-        
     }
 }

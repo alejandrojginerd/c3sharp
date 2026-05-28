@@ -106,7 +106,7 @@ namespace C3Bridge_Logger
 
         private void WorkerLoop()
         {
-            string filename = $"tcp_log_{DateTime.Now.ToString("s")}.txt";
+            string filename = $"tcp_log_{DateTime.Now.ToString("HH_mm_ss")}.txt";
             Console.WriteLine($"[Worker] Writing to {filename}");
 
             using (var writer = new System.IO.StreamWriter(filename))
@@ -120,8 +120,7 @@ namespace C3Bridge_Logger
 
         public void TryEnqueue(string tcp)
         {
-            if (IsInState(AppState.RECORDING) && _tcpQueue != null)
-                _tcpQueue.TryAdd(tcp);
+           try { _tcpQueue.TryAdd(tcp); } finally { /* ignore if adding is completed */ }
         }
 
     }

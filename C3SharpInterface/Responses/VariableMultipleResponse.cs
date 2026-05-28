@@ -54,6 +54,11 @@ namespace C3SharpInterface.Responses
             get { return (Type == Command.WriteMultiple); }
         }
 
+        public VariableMultipleResponse()
+        {
+            Type = Command.ReadMultiple;
+        }
+
         protected override void ParseInternal()
         {
             _values.Clear();
