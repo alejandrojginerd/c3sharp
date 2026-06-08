@@ -68,6 +68,25 @@ namespace C3SharpInterface.Requests
             Build();
         }
 
+        public ReadMultipleRequest() : base()
+        {
+            Type = Command.ReadMultiple;
+
+            Build();
+        }
+        protected override void ParseInternal()
+        {
+            BeginParse();
+            _variables.Clear();
+            byte count;
+            Extract(out count);
+            string variable;
+            for (int i = 0; i < count; i++)
+            {
+                ExtractWide(out variable);
+                _variables.Add(variable);
+            }
+        }
         private void Build()
         {
             Reset();

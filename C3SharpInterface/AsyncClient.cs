@@ -50,7 +50,8 @@ namespace C3SharpInterface
         private TcpClient _socket = null;
         private System.Timers.Timer _connectTimer = new System.Timers.Timer();
         private System.Timers.Timer _requestTimer = new System.Timers.Timer();
-        private ManualResetEvent _signal = new ManualResetEvent(false);
+        private AutoResetEvent _signal = new AutoResetEvent(false);
+        //private ManualResetEvent _signal = new ManualResetEvent(false);
         private Event _event = null;
 
         private ClientStatus _status = ClientStatus.Disconnected;
@@ -131,7 +132,7 @@ namespace C3SharpInterface
             }
         }
 
-        public ManualResetEvent Signal
+        public AutoResetEvent Signal
         {
             get { return _signal; }
         }
@@ -173,17 +174,20 @@ namespace C3SharpInterface
                 if (_status == ClientStatus.Disconnected)
                     _socket = new TcpClient();
 
+                // Set status BEFORE firing the async op
+                _status = ClientStatus.Connecting;
+                _event = null;
+                // _signal.Reset();
+
                 _socket.BeginConnect(address, port, new AsyncCallback(ConnectCallback), this);
             }
             catch
             {
+                // Set status BEFORE firing the async op
+                _status = ClientStatus.Disconnected;
                 _mutex.ReleaseMutex();
                 throw;
             }
-
-            _status = ClientStatus.Connecting;
-            _event = null;
-            _signal.Reset();
 
             try
             {
@@ -204,7 +208,7 @@ namespace C3SharpInterface
             _mutex.WaitOne();
             Event result = _event;
             _event = null;
-            _signal.Reset();
+            // _signal.Reset();
             _mutex.ReleaseMutex();
             return result;
         }
@@ -236,6 +240,11 @@ namespace C3SharpInterface
 
             if (size > 0)
                 Array.Copy(request.Payload, 0, data, 5, (int) size);
+
+            // Reset the signal BEFORE firing the async write,
+            // so a fast response can't be missed or confused with a prior event.
+            _event = null;
+            //_signal.Reset();
 
             try
             {
@@ -358,10 +367,11 @@ namespace C3SharpInterface
                         _event.Response.Success = (_buffer[size + 3] != 0);
                         _event.Response.Parse(_buffer, 5, (int) size - 4);
 
-                        _signal.Set();
 
                         _status = ClientStatus.Connected;
                         _requestTimer.Stop();
+                        _signal.Set();
+
                     }
 
                 }

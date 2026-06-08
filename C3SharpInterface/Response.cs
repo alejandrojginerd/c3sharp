@@ -31,6 +31,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using C3SharpInterface.Responses;
 
 namespace C3SharpInterface
 {
@@ -53,9 +54,47 @@ namespace C3SharpInterface
         {
             get { return _valid && (Type != Command.Invalid); }
         }
+        // Size of the actual payload data, not including the header or footer
         public int Size
         {
             get { return (_valid && _size >= 0 && _size <= Payload.Length) ? _size : 0; }
+        }
+        // message length exluding tag and msglength fields. Includes type, payload and footer
+        public UInt16 MsgLength
+        {
+            get { return (_valid && _size >= 0 && _size <= Payload.Length) ? (UInt16)(_size + 4 ): (UInt16)4; }
+        }
+
+        public byte[] InBytes
+        {
+            get
+            {
+                byte[] result = new byte[4+1+Size+3];
+
+                byte[] buff = new byte[2];
+
+                buff = BitConverter.GetBytes(Tag);
+                if (BitConverter.IsLittleEndian)
+                    Array.Reverse(buff);
+                Array.Copy(buff, 0, result, 0, 2);
+
+                buff = BitConverter.GetBytes(MsgLength);
+                if (BitConverter.IsLittleEndian)
+                    Array.Reverse(buff);
+                Array.Copy(buff, 0, result, 2, 2);
+
+                result[4] = (byte)Type;
+
+                Array.Copy(Payload, 0, result, 5, Size);
+
+                buff = BitConverter.GetBytes((UInt16) ErrorCode);
+                if (BitConverter.IsLittleEndian)
+                    Array.Reverse(buff);
+                Array.Copy(buff, 0, result, 4 + MsgLength - 3, 2);
+
+                result[4 + MsgLength-1] = (byte)(Success ? 1 : 0);
+                return result;
+            }
         }
 
         public static Response CreateByType(byte type)
@@ -121,6 +160,24 @@ namespace C3SharpInterface
             return result;
         }
 
+        public T As<T>() where T : Response, new()
+        {
+            if (!Valid)
+                return null;
+
+            T child = new T();
+
+            // Copy the base state into the new instance
+            child.Tag = Tag;
+            child.Type = Type;
+            child._size = Size;
+            Array.Copy(Payload, child.Payload, _offset);
+
+            child.ParseInternal();
+
+            return child._valid ? child : null;
+        }
+
         public void Reset()
         {
             _offset = 0;
@@ -142,6 +199,7 @@ namespace C3SharpInterface
             ParseInternal();
         }
 
+        #region Extract overloads for various data types
         public void Extract(out bool value)
         {
             value = false;
@@ -345,6 +403,165 @@ namespace C3SharpInterface
             data = Encoding.Unicode.GetString(Payload, _offset, (int) length);
             _offset += (int) length;
         }
+        #endregion
+
+        #region Append overloads for various data types
+        public void Append(bool value)
+        {
+            Append((byte)(value ? 1 : 0));
+            _size++;
+        }
+
+        public void Append(byte[] data)
+        {
+            if (!_valid || _offset + data.Length > Payload.Length)
+            {
+                _valid = false;
+                return;
+            }
+
+            Array.Copy(data, 0, Payload, _offset, data.Length);
+            _offset += data.Length;
+            _size += data.Length;
+        }
+
+        public void Append(byte[] data, int dataOffset, int dataSize)
+        {
+            if (!_valid || dataOffset < 0 || dataSize < 0 || _offset + dataSize > Payload.Length)
+            {
+                _valid = false;
+                return;
+            }
+
+            Array.Copy(data, dataOffset, Payload, _offset, dataSize);
+            _offset += dataSize;
+            _size += dataSize;
+        }
+
+        public void Append(sbyte value)
+        {
+            if (!_valid || _offset + sizeof(sbyte) > Payload.Length)
+            {
+                _valid = false;
+                return;
+            }
+            Payload[_offset++] = (byte)value;
+            _size++;
+        }
+
+        public void Append(byte value)
+        {
+            if (!_valid || _offset + sizeof(byte) > Payload.Length)
+            {
+                _valid = false;
+                return;
+            }
+            Payload[_offset++] = value;
+            _size++;
+        }
+
+        public void Append(short value)
+        {
+            if (!_valid || _offset + sizeof(short) > Payload.Length)
+            {
+                _valid = false;
+                return;
+            }
+            Payload[_offset++] = (byte)(value >> 8);
+            Payload[_offset++] = (byte)(value & 0x00FF);
+            _size+=2;
+        }
+
+        public void Append(ushort value)
+        {
+            if (!_valid || _offset + sizeof(ushort) > Payload.Length)
+            {
+                _valid = false;
+                return;
+            }
+            Payload[_offset++] = (byte)(value >> 8);
+            Payload[_offset++] = (byte)(value & 0x00FF);
+            _size += 2;
+        }
+
+        public void Append(int value)
+        {
+            if (!_valid || _offset + sizeof(int) > Payload.Length)
+            {
+                _valid = false;
+                return;
+            }
+            Payload[_offset++] = (byte)((value >> 24) & 0x000000FF);
+            Payload[_offset++] = (byte)((value >> 16) & 0x000000FF);
+            Payload[_offset++] = (byte)((value >> 8) & 0x000000FF);
+            Payload[_offset++] = (byte)(value & 0x000000FF);
+            _size += 4;
+        }
+
+        public void Append(uint value)
+        {
+            if (!_valid || _offset + sizeof(uint) > Payload.Length)
+            {
+                _valid = false;
+                return;
+            }
+            Payload[_offset++] = (byte)((value >> 24) & 0x000000FFU);
+            Payload[_offset++] = (byte)((value >> 16) & 0x000000FFU);
+            Payload[_offset++] = (byte)((value >> 8) & 0x000000FFU);
+            Payload[_offset++] = (byte)(value & 0x000000FFU);
+            _size += 4;
+        }
+
+        public void Append(long value)
+        {
+            if (!_valid || _offset + sizeof(long) > Payload.Length)
+            {
+                _valid = false;
+                return;
+            }
+            Payload[_offset++] = (byte)((value >> 56) & 0x00000000000000FFL);
+            Payload[_offset++] = (byte)((value >> 48) & 0x00000000000000FFL);
+            Payload[_offset++] = (byte)((value >> 40) & 0x00000000000000FFL);
+            Payload[_offset++] = (byte)((value >> 32) & 0x00000000000000FFL);
+            Payload[_offset++] = (byte)((value >> 24) & 0x00000000000000FFL);
+            Payload[_offset++] = (byte)((value >> 16) & 0x00000000000000FFL);
+            Payload[_offset++] = (byte)((value >> 8) & 0x00000000000000FFL);
+            Payload[_offset++] = (byte)(value & 0x00000000000000FFL);
+            _size += 8;
+        }
+
+        public void Append(ulong value)
+        {
+            if (!_valid || _offset + sizeof(ulong) > Payload.Length)
+            {
+                _valid = false;
+                return;
+            }
+            Payload[_offset++] = (byte)((value >> 56) & 0x00000000000000FFUL);
+            Payload[_offset++] = (byte)((value >> 48) & 0x00000000000000FFUL);
+            Payload[_offset++] = (byte)((value >> 40) & 0x00000000000000FFUL);
+            Payload[_offset++] = (byte)((value >> 32) & 0x00000000000000FFUL);
+            Payload[_offset++] = (byte)((value >> 24) & 0x00000000000000FFUL);
+            Payload[_offset++] = (byte)((value >> 16) & 0x00000000000000FFUL);
+            Payload[_offset++] = (byte)((value >> 8) & 0x00000000000000FFUL);
+            Payload[_offset++] = (byte)(value & 0x00000000000000FFUL);
+            _size += 8;
+        }
+
+        public void AppendAscii(string data)
+        {
+            byte[] array = Encoding.ASCII.GetBytes(data);
+            Append((ushort)array.Length);
+            Append(array);
+        }
+
+        public void AppendWide(string data)
+        {
+            byte[] array = Encoding.Unicode.GetBytes(data);
+            Append((ushort)data.Length);
+            Append(array);
+        }
+        #endregion
 
         public void Get(byte[] data, int offset, int dataOffset, int dataSize)
         {
