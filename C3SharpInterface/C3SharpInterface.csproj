@@ -50,6 +50,9 @@
     <StartupObject />
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.13.0.4\lib\net20\Newtonsoft.Json.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Data" />
     <Reference Include="System.Xml" />
@@ -81,6 +84,7 @@
     <Compile Include="Requests\ProxyBenchmarkRequest.cs" />
     <Compile Include="Requests\ProxyFeaturesRequest.cs" />
     <Compile Include="Requests\ProxyInformationRequest.cs" />
+    <Compile Include="Requests\ReadArrayRequest.cs" />
     <Compile Include="Requests\ReadMultipleRequest.cs" />
     <Compile Include="Requests\ReadVariableRequest.cs" />
     <Compile Include="Requests\SetFileAttributesRequest.cs" />
@@ -98,6 +102,7 @@
     <Compile Include="Responses\ProxyBenchmarkResponse.cs" />
     <Compile Include="Responses\ProxyFeaturesResponse.cs" />
     <Compile Include="Responses\ProxyInformationResponse.cs" />
+    <Compile Include="Responses\ReadArrayResponse.cs" />
     <Compile Include="Responses\VariableMultipleResponse.cs" />
     <Compile Include="Responses\VariableValueResponse.cs" />
     <Compile Include="Responses\VolumeListResponse.cs" />
@@ -112,6 +117,8 @@
       <Install>true</Install>
     </BootstrapperPackage>
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <None Include="packages.config" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

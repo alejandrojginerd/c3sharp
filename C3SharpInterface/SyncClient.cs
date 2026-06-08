@@ -71,6 +71,7 @@ namespace C3SharpInterface
 
         public void ConnectToHost(IPAddress address, int port)
         {
+            _client.Signal.Reset();
             _client.ConnectToHost(address, port);
 
             _client.Signal.WaitOne();
@@ -95,6 +96,7 @@ namespace C3SharpInterface
 
         public Response SendRequest(Request request)
         {
+            _client.Signal.Reset();
             _client.SendRequest(request);
 
             _client.Signal.WaitOne();

@@ -34,6 +34,7 @@
             this.rdBtnIdle = new System.Windows.Forms.RadioButton();
             this.txtLaserTCP = new System.Windows.Forms.TextBox();
             this.chkBoxLogPt = new System.Windows.Forms.CheckBox();
+            this.textBox1 = new System.Windows.Forms.TextBox();
             this.grpBoxAppRequest.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -106,11 +107,22 @@
             this.chkBoxLogPt.UseVisualStyleBackColor = true;
             this.chkBoxLogPt.CheckedChanged += new System.EventHandler(this.chkBoxLogPt_CheckedChanged);
             // 
+            // textBox1
+            // 
+            this.textBox1.Location = new System.Drawing.Point(12, 189);
+            this.textBox1.Name = "textBox1";
+            this.textBox1.Size = new System.Drawing.Size(568, 20);
+            this.textBox1.TabIndex = 7;
+            this.textBox1.Text = "{X 1000, Y 2000, Z 3000, A 0, B 45, C 0, E1 0, E2 0, E3 0, E4 0, E5 0, E6 0, S 0," +
+    " T 0}";
+            this.textBox1.Leave += new System.EventHandler(this.textBox1_Leave);
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(800, 450);
+            this.Controls.Add(this.textBox1);
             this.Controls.Add(this.chkBoxLogPt);
             this.Controls.Add(this.txtLaserTCP);
             this.Controls.Add(this.grpBoxAppRequest);
@@ -130,6 +142,7 @@
         private System.Windows.Forms.RadioButton rdBtnIdle;
         private System.Windows.Forms.TextBox txtLaserTCP;
         private System.Windows.Forms.CheckBox chkBoxLogPt;
+        private System.Windows.Forms.TextBox textBox1;
     }
 }
 

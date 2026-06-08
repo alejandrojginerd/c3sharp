@@ -8,6 +8,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using TcpSharp;
+using System.Threading;
 
 using C3SharpInterface;
 using C3SharpInterface.Responses;
@@ -25,6 +26,7 @@ namespace EmulatedC3BrdigeServer
         public static volatile bool LogPt = false;
         public static volatile string LaserTCP =
             "{X 1000, Y 2000, Z 3000, A 0, B 45, C 0, E1 0, E2 0, E3 0, E4 0, E5 0, E6 0, S 0, T 0}";
+        public static volatile string PanelName = ""; 
 
         // ── Read counter (informational) ─────────────────────────────────────
         public static int ReadCount = 0;   // interlocked
@@ -109,6 +111,39 @@ namespace EmulatedC3BrdigeServer
 
                 }
             }
+            else if (readVariableRequest.Count == 4)
+            {
+                if (readVariableRequest[0] == "Apprequest" &&
+                        readVariableRequest[1] == "LogPt" &&
+                        readVariableRequest[2] == "LaserTCP" &&
+                        readVariableRequest[3] == "PanelName")
+
+                {
+                    VariableMultipleResponse response = new VariableMultipleResponse();
+                    response.Tag = Tag;
+                    response.Success = true;
+                    response.ErrorCode = Error.Success;
+
+                    response.Append((byte)4); // number of variables
+
+                    response.Append((byte)Error.Success);
+                    response.AppendWide(Apprequest);
+
+                    response.Append((byte)Error.Success);
+                    response.AppendWide(LogPt ? "TRUE" : "FALSE");
+
+                    response.Append((byte)Error.Success);
+                    response.AppendWide(LaserTCP);
+
+                    response.Append((byte)Error.Success);
+                    response.AppendWide(PanelName);
+
+                    _server.SendBytes(e.ConnectionId, response.InBytes);
+
+
+                }
+            }
+
             else if (readVariableRequest.Count == 2)
             {
                 if (readVariableRequest[0] == "PING" &&
@@ -123,8 +158,40 @@ namespace EmulatedC3BrdigeServer
                     response.AppendWide("PONG");
                     response.Append((byte)Error.Success);
                     response.AppendWide("7000");
+
+                    Thread.Sleep(10); // simulate some processing delay
                     _server.SendBytes(e.ConnectionId, response.InBytes);
                 }
+            }
+
+            else
+            {
+                // handle other requests or send an error response
+                VariableMultipleResponse response = new VariableMultipleResponse();
+                response.Tag = Tag;
+                response.Success = true;
+                response.ErrorCode = Error.Success;
+                response.Append((byte)readVariableRequest.Count); // no variables
+                string testString = "ThisIsASuperLongStringMeantForTestingAndNoMoreDoNeverUseItForOtherPourpuses";
+                for (int i = 0; i < readVariableRequest.Count; i++)
+                {
+                    try
+                    {
+                        string varName = PanelName[i].ToString();
+                        response.Append((byte)Error.Success);
+                        response.AppendWide(varName);
+
+                    }
+                    catch (Exception ex)
+                    {
+                        string varName = "";
+                        response.Append((byte)Error.Memory);
+                        response.AppendWide(varName);
+                    }
+
+                }
+                Thread.Sleep(10); // simulate some processing delay
+                _server.SendBytes(e.ConnectionId, response.InBytes);
             }
 
         }

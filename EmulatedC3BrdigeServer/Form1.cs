@@ -64,5 +64,10 @@ namespace EmulatedC3BrdigeServer
         {
             Program.LaserTCP = txtLaserTCP.Text;
         }
+
+        private void textBox1_Leave(object sender, EventArgs e)
+        {
+            Program.PanelName = textBox1.Text;
+        }
     }
 }
